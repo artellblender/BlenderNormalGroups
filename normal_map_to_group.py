@@ -147,16 +147,22 @@ def default_custom_nodes():
     nodes = group.nodes
     links = group.links
 
+    def socket(direction, socket_type, name):
+        if hasattr(group, 'interface'):
+            return group.interface.new_socket(name=name, in_out=direction, socket_type=socket_type)
+        sockets = group.inputs if direction == 'INPUT' else group.outputs
+        return sockets.new(socket_type, name)
+
     # Input
-    input = group.inputs.new('NodeSocketFloat', 'Strength')
+    input = socket('INPUT', 'NodeSocketFloat', 'Strength')
     input.default_value = 1.0
     input.min_value = 0.0
     input.max_value = 1.0
-    input = group.inputs.new('NodeSocketColor', 'Color')
+    input = socket('INPUT', 'NodeSocketColor', 'Color')
     input.default_value = ((0.5, 0.5, 1.0, 1.0))
 
     # Output
-    group.outputs.new('NodeSocketVector', 'Normal')
+    socket('OUTPUT', 'NodeSocketVector', 'Normal')
 
     # Add Nodes
     frame = nodes.new('NodeFrame')
@@ -254,13 +260,13 @@ def default_custom_nodes():
     node.invert = True
     node.inputs[0].default_value = 1.0  # Strength
     node.inputs[1].default_value = 1000.0  # Distance
-    node.inputs[2].default_value = 1.0  # Height
+    node.inputs['Height'].default_value = 1.0  # Height
     if use_new_nodes:
         node.inputs[3].default_value = 1.0 # Height_dx
         node.inputs[4].default_value = 1.0  # Height_dy
         node.inputs[5].default_value = (0.0, 0.0, 0.0)  # Normal
     else:
-        node.inputs[3].default_value = (0.0, 0.0, 0.0)  # Normal
+        node.inputs['Normal'].default_value = (0.0, 0.0, 0.0)  # Normal
     # for inp in node.inputs:
     #     if inp.name not in ['Height']:
     #         node.inputs.remove(inp)
